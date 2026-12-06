@@ -123,10 +123,14 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
       fetch('https://api.ipify.org?format=json', {signal: c.signal}).then(r => r.json()).then(j => res(String(j.ip || ''))).catch(() => res('')); });
     ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 200))))
       .then(r => r.json())
-      .then(d => {
+      .then(async d => {
+        if (!d || !d.ok || !d.k) { clearTimeout(timer); fail('This link is no longer active', 'Your access may have ended. Contact Bharath Manoj M to renew it.'); return; }
+        const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+        const enc = await fetch('report.enc', {cache: 'no-store'}).then(r => r.json());
+        const key = await crypto.subtle.importKey('raw', b64(d.k), 'AES-GCM', false, ['decrypt']);
+        const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.data));
         clearTimeout(timer);
-        if (d && d.ok) render(d);
-        else fail('This link is no longer active', 'Your access may have ended. Contact Bharath Manoj M to renew it.');
+        render({name: d.name, organisation: d.organisation, html: new TextDecoder().decode(pt)});
       })
       .catch(() => { clearTimeout(timer); fail('The report could not be loaded', 'Please check your connection and reload this page.'); });
   }
