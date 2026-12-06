@@ -99,7 +99,7 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
       if (!h.id) h.id = slug(h.textContent);
       const a = document.createElement('a');
       a.href = '#' + h.id;
-      a.textContent = h.textContent.replace(/\*$/, '').replace(/^Appendix ([A-K]):.*/, 'App. $1');
+      a.textContent = h.textContent.replace(/\*$/, '').replace(/^Appendix ([A-Z]):.*/, 'App. $1');
       toc.append(a);
     }
     toc.hidden = false;
