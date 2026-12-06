@@ -42,7 +42,8 @@ article blockquote{margin:20px 0;padding:14px 18px;background:var(--tint);border
 article blockquote p{margin:0}
 .nda{font-size:13px;color:var(--teal);font-weight:600;margin:0 0 18px}
 article figure{margin:24px 0;padding:14px;border:1px solid var(--rule);border-radius:8px;background:#fff}
-article figure img{display:block;width:100%;height:auto}
+article figure img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+body{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 article figcaption{font-size:13px;color:#5b636b;margin-top:8px}
 .tw{overflow-x:auto;margin:18px 0}
 article table{border-collapse:collapse;width:100%;font-size:14.5px}
@@ -81,6 +82,26 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
     stateBox.append(h, p, p2);
   };
 
+  const expired = d => {
+    stateBox.innerHTML = '';
+    const h = document.createElement('h1'); h.textContent = d.other ? 'This link is in use on another device' : 'This link has expired';
+    const p = document.createElement('p');
+    p.textContent = (d.other ? 'Each link works only in the browser that first opened it.' : 'For security, each link works only on the day it is first opened.') + ' We can email a fresh link to the address that accepted the terms' + (d.to ? ' (' + d.to + ').' : '.');
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Email me a new link';
+    b.style.cssText = 'font:600 16px Inter,system-ui,sans-serif;background:var(--teal);color:light-dark(#fff,#062a2d);border:0;border-radius:6px;padding:14px 22px;min-height:48px;cursor:pointer;margin-top:8px';
+    const note = document.createElement('p'); note.style.marginTop = '14px';
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = 'Sending…';
+      try {
+        const r = await fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&renew=1&did=' + did).then(x => x.json());
+        if (r && r.sent) { b.remove(); h.textContent = 'Check your email'; p.textContent = 'A new link has been sent to ' + (r.to || 'your email') + '. It may take a minute to arrive; check your spam folder if you do not see it.'; }
+        else if (r && r.limit) { b.remove(); note.textContent = 'Too many new links were requested today. Please try again tomorrow or contact m.b.manoj@gmail.com.'; }
+        else { b.disabled = false; b.textContent = 'Email me a new link'; note.textContent = 'This link can no longer be renewed. Please use the latest link in your email, or contact m.b.manoj@gmail.com.'; }
+      } catch (_) { b.disabled = false; b.textContent = 'Email me a new link'; note.textContent = 'Could not send just now. Please try again.'; }
+    });
+    stateBox.append(h, p, b, note);
+  };
+
   const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   const render = data => {
@@ -113,6 +134,8 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
   };
 
   const token = new URLSearchParams(location.search).get('t') || '';
+  let did = '';
+  try { did = localStorage.getItem('us-did') || ''; if (!did) { did = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('us-did', did); } } catch (_) { did = ''; }
   if (!/^[a-f0-9]{24,64}$/.test(token)) {
     fail('This link is not valid', 'Use the private link from your email, or request access to the report.');
   } else if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
@@ -122,9 +145,10 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
     const ipq = new Promise(res => { const c = new AbortController(); setTimeout(() => c.abort(), 2500);
       fetch('https://api.ipify.org?format=json', {signal: c.signal}).then(r => r.json()).then(j => res(String(j.ip || ''))).catch(() => res('')); });
     const dev = [navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone, screen.width + 'x' + screen.height, navigator.platform || ''].join(' | ');
-    ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 250)) + '&dev=' + encodeURIComponent(dev.slice(0, 200)) + '&ref=' + encodeURIComponent(document.referrer.slice(0, 200))))
+    ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 250)) + '&dev=' + encodeURIComponent(dev.slice(0, 200)) + '&ref=' + encodeURIComponent(document.referrer.slice(0, 200)) + '&did=' + did))
       .then(r => r.json())
       .then(async d => {
+        if (d && d.expired) { clearTimeout(timer); expired(d); return; }
         if (!d || !d.ok || !d.k) { clearTimeout(timer); fail('This link is no longer active', 'Your access may have ended. Contact Bharath Manoj M to renew it.'); return; }
         const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
         const enc = await fetch('report.enc', {cache: 'no-store'}).then(r => r.json());
@@ -135,7 +159,15 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
       })
       .catch(() => { clearTimeout(timer); fail('The report could not be loaded', 'Please check your connection and reload this page.'); });
   }
-  document.addEventListener('contextmenu', e => { if (e.target.closest('article')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  ['copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+  document.addEventListener('keydown', e => {
+    const k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 'p', 's', 'u'].includes(k)) e.preventDefault();
+    if (k === 'printscreen') { try { navigator.clipboard.writeText(''); } catch (_) {} }
+  });
+  addEventListener('beforeprint', () => { document.body.style.display = 'none'; });
+  addEventListener('afterprint', () => { document.body.style.display = ''; });
 }
 </script>
 </body>
