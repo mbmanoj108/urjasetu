@@ -121,7 +121,8 @@ article tr:first-child td{font-weight:600;background:var(--tint)}
     const timer = setTimeout(() => { stateBox.querySelector('p').textContent = 'Still loading. This can take up to 20 seconds…'; }, 8000);
     const ipq = new Promise(res => { const c = new AbortController(); setTimeout(() => c.abort(), 2500);
       fetch('https://api.ipify.org?format=json', {signal: c.signal}).then(r => r.json()).then(j => res(String(j.ip || ''))).catch(() => res('')); });
-    ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 200))))
+    const dev = [navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone, screen.width + 'x' + screen.height, navigator.platform || ''].join(' | ');
+    ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 250)) + '&dev=' + encodeURIComponent(dev.slice(0, 200)) + '&ref=' + encodeURIComponent(document.referrer.slice(0, 200))))
       .then(r => r.json())
       .then(async d => {
         if (!d || !d.ok || !d.k) { clearTimeout(timer); fail('This link is no longer active', 'Your access may have ended. Contact Bharath Manoj M to renew it.'); return; }
