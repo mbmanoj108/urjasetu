@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Urja Setu report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confidential consultant report, calm and exact
+   IDEA: a printed bulletin read on screen: ruled tables, numbered appendices, reader's name in the margin
+   PICTURE: the report's own charts, full column width
+   COLOUR and TYPE: white, ink #14161a, deep teal #0b5d63; Libre Caslon headings, Inter body
+   LAYOUT: sticky section links above 900px, one 760px reading column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b636b,#9aa7aa);--rule:light-dark(#d9dcdf,#25333a);--teal:light-dark(#0b5d63,#5fc1c8);--tint:light-dark(#f4f6f6,#121d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{border-top:6px solid var(--teal);border-bottom:1px solid var(--rule);padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:13px;color:var(--mute)}
+.bar strong{color:var(--teal)}
+.state{max-width:640px;margin:12vh auto;padding:0 20px;text-align:center}
+.state h1{font:400 34px/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 12px}
+.state p{color:var(--mute)}
+.spin{width:36px;height:36px;border:3px solid var(--rule);border-top-color:var(--teal);border-radius:50%;margin:0 auto 18px;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14px;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}
+.toc a:hover{border-color:var(--teal);color:var(--teal)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:2}}
+article{max-width:780px;margin:0 auto;padding:clamp(24px,4vw,56px) 20px 80px;user-select:none;-webkit-user-select:none}
+article h1{font:400 clamp(32px,4.6vw,48px)/1.06 "Libre Caslon Text",Georgia,serif;margin:0 0 12px;text-wrap:balance}
+article h2{font:400 clamp(25px,3vw,32px)/1.12 "Libre Caslon Text",Georgia,serif;margin:56px 0 14px;padding-top:18px;border-top:1px solid var(--rule);text-wrap:balance}
+article h3{font-size:18px;line-height:1.3;margin:32px 0 10px}
+article h1+h3{font-weight:400;color:var(--mute);font-size:19px;margin-top:0}
+article p,article li{max-width:70ch}
+article blockquote{margin:20px 0;padding:14px 18px;background:var(--tint);border-left:4px solid var(--teal);border-radius:4px}
+article blockquote p{margin:0}
+.nda{font-size:13px;color:var(--teal);font-weight:600;margin:0 0 18px}
+article figure{margin:24px 0;padding:14px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+article figure img{display:block;width:100%;height:auto}
+article figcaption{font-size:13px;color:#5b636b;margin-top:8px}
+.tw{overflow-x:auto;margin:18px 0}
+article table{border-collapse:collapse;width:100%;font-size:14.5px}
+article th,article td{border-bottom:1px solid var(--rule);padding:9px 10px;text-align:left;vertical-align:top}
+article th{background:var(--tint);font-weight:600}
+article td p,article th p{margin:0}
+article tr:first-child td{font-weight:600;background:var(--tint)}
+.copy{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);padding-top:18px;margin-top:48px}
+.wm{position:fixed;right:12px;bottom:10px;font-size:11px;color:var(--mute);opacity:.75;pointer-events:none;background:var(--bg);padding:2px 6px;border-radius:4px}
+@media print{body{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><span><strong>Urja Setu</strong> · Confidential</span><span id="who">Private copy</span></div>
+<nav class="toc" id="toc" hidden></nav>
+<main id="main">
+  <div class="state" id="state"><div class="spin"></div><h1>Opening your report</h1><p>Checking your private link…</p></div>
+</main>
+<div class="wm" id="wm" hidden></div>
+
+<script src="config.js"></script>
+<script>
+{
+  // Google Apps Script web app URL (ends in /exec)
+  const ENDPOINT = window.URJA_ENDPOINT || '';
+  const main = document.getElementById('main');
+  const stateBox = document.getElementById('state');
+
+  const fail = (title, text) => {
+    stateBox.innerHTML = '';
+    const h = document.createElement('h1'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = text;
+    const p2 = document.createElement('p');
+    const a = document.createElement('a'); a.href = 'https://urjasetu.askvalmiki.com/'; a.textContent = 'Request access';
+    p2.append(a, document.createTextNode(' · Questions: m.b.manoj@gmail.com'));
+    stateBox.append(h, p, p2);
+  };
+
+  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  const render = data => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = String(data.html || '');
+    for (const el of tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,style')) el.remove();
+    for (const el of tpl.content.querySelectorAll('*')) for (const at of [...el.attributes]) if (/^on/i.test(at.name)) el.removeAttribute(at.name);
+    for (const a of tpl.content.querySelectorAll('a[href]')) if (!/^(https:|mailto:|#)/.test(a.getAttribute('href'))) a.removeAttribute('href');
+    for (const t of tpl.content.querySelectorAll('table')) { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.append(t); }
+    const art = document.createElement('article');
+    art.append(tpl.content);
+    main.replaceChildren(art);
+
+    const toc = document.getElementById('toc');
+    for (const h of art.querySelectorAll('h2')) {
+      if (!h.id) h.id = slug(h.textContent);
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.replace(/\*$/, '').replace(/^Appendix ([A-K]):.*/, 'App. $1');
+      toc.append(a);
+    }
+    toc.hidden = false;
+
+    const who = [data.name, data.organisation].filter(Boolean).join(', ');
+    if (who) {
+      document.getElementById('who').textContent = 'Private copy for ' + who;
+      const wm = document.getElementById('wm'); wm.textContent = 'Confidential · ' + who; wm.hidden = false;
+      document.title = 'Urja Setu report · ' + who;
+    }
+  };
+
+  const token = new URLSearchParams(location.search).get('t') || '';
+  if (!/^[a-f0-9]{24,64}$/.test(token)) {
+    fail('This link is not valid', 'Use the private link from your email, or request access to the report.');
+  } else if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
+    fail('The report is not available yet', 'Please try again later.');
+  } else {
+    const timer = setTimeout(() => { stateBox.querySelector('p').textContent = 'Still loading. This can take up to 20 seconds…'; }, 8000);
+    const ipq = new Promise(res => { const c = new AbortController(); setTimeout(() => c.abort(), 2500);
+      fetch('https://api.ipify.org?format=json', {signal: c.signal}).then(r => r.json()).then(j => res(String(j.ip || ''))).catch(() => res('')); });
+    ipq.then(ip => fetch(ENDPOINT + '?t=' + encodeURIComponent(token) + '&ip=' + encodeURIComponent(ip) + '&ua=' + encodeURIComponent(navigator.userAgent.slice(0, 200))))
+      .then(r => r.json())
+      .then(d => {
+        clearTimeout(timer);
+        if (d && d.ok) render(d);
+        else fail('This link is no longer active', 'Your access may have ended. Contact Bharath Manoj M to renew it.');
+      })
+      .catch(() => { clearTimeout(timer); fail('The report could not be loaded', 'Please check your connection and reload this page.'); });
+  }
+  document.addEventListener('contextmenu', e => { if (e.target.closest('article')) e.preventDefault(); });
+}
+</script>
+</body>
+</html>
