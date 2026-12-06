@@ -86,6 +86,12 @@ button[disabled]{opacity:.6;cursor:progress}
 .tnote{font-size:13px;color:var(--mute);margin:4px 0 10px;padding-top:10px;border-top:1px solid var(--rule)}
 .tclose{width:auto;background:transparent;color:var(--teal);border:1px solid var(--rule);padding:8px 14px;min-height:40px;font-size:14px;margin-top:4px}
 .privacy{font-size:13px;color:var(--mute);margin:10px 0 0}
+.again{font-size:14px;margin:16px 0 0;color:var(--mute)}
+.againbox{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:10px 0 0;background:var(--field)}
+.againbox[hidden]{display:none}
+.againbox label{margin-bottom:10px}
+.againmsg{font-size:14px;margin:10px 0 0;color:var(--teal)}
+.againmsg:empty{display:none}
 </style>
   <div class="slip" id="slip">
     <form name="report-access" id="f" method="POST" novalidate>
@@ -142,6 +148,12 @@ button[disabled]{opacity:.6;cursor:progress}
       <label class="check"><input type="checkbox" name="authorised" value="Yes"><span>I am authorised to accept these terms on behalf of my organisation.</span></label>
       <button type="submit" id="go">Accept terms and request the report</button>
       <p class="msg" id="msg" role="alert"></p>
+      <p class="again">Already accepted the terms? <button type="button" class="tlink" id="againBtn" aria-expanded="false" aria-controls="againBox">Email me my link</button></p>
+      <div class="againbox" id="againBox" hidden>
+        <label>Email you used<input type="email" id="againEmail" autocomplete="email"></label>
+        <button type="button" id="againGo">Send my link</button>
+        <p class="againmsg" id="againMsg" role="status"></p>
+      </div>
       <p class="privacy">Your details are used only to send you the report and follow up on it, and are not shared with anyone else. As a record of acceptance we also store your IP address, browser and the time of your submission and of each visit to the report.</p>
     </form>
     <div class="done" id="done" aria-live="polite">
@@ -176,6 +188,20 @@ button[disabled]{opacity:.6;cursor:progress}
   addEventListener('hashchange', () => { if (location.hash === '#terms') setT(true); });
   tl.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setT(tp.hidden); });
   document.getElementById('tclose').addEventListener('click', () => { setT(false); tl.focus(); });
+  const ab = document.getElementById('againBtn'), abox = document.getElementById('againBox');
+  ab.addEventListener('click', () => { abox.hidden = !abox.hidden; ab.setAttribute('aria-expanded', String(!abox.hidden)); if (!abox.hidden) document.getElementById('againEmail').focus(); });
+  document.getElementById('againGo').addEventListener('click', async () => {
+    const em = document.getElementById('againEmail'), am = document.getElementById('againMsg'), g = document.getElementById('againGo');
+    const v = em.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { am.style.color = 'var(--err)'; am.textContent = 'Please enter a valid email address.'; em.focus(); return; }
+    if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) { am.style.color = 'var(--err)'; am.textContent = 'This is not available right now. Please email m.b.manoj@gmail.com.'; return; }
+    g.disabled = true; g.textContent = 'Sending…';
+    try {
+      await fetch(ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({action: 'resend', email: v}).toString()});
+      am.style.color = ''; am.textContent = 'If this email has accepted the terms, a fresh link is on its way. Check your inbox and spam folder.';
+    } catch (_) { am.style.color = 'var(--err)'; am.textContent = 'Could not send just now. Please try again.'; }
+    g.disabled = false; g.textContent = 'Send my link';
+  });
   const need = [['name','your full name'],['org','your organisation'],['email','your email'],['phone','your phone number'],['role','who you are']];
 
   const stamp = () => {
