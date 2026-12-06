@@ -50,7 +50,6 @@ h1{font-size:clamp(34px,4.6vw,50px)}
       <li>Ownership structure, financing routes and risk register</li>
       <li>A financial calculator to test your own assumptions</li>
     </ul>
-    <p class="note">Concept owned by Bharath Manoj M. Questions before you request: <a href="mailto:m.b.manoj@gmail.com">m.b.manoj@gmail.com</a></p>
   </div>
 
 <style>
@@ -85,6 +84,7 @@ button[disabled]{opacity:.6;cursor:progress}
 .tpanel ol{padding-left:1.3em;margin:0}
 .tpanel li{margin:0 0 10px}
 .tpanel li strong{font-weight:600}
+.tnote{font-size:13px;color:var(--mute);margin:4px 0 10px;padding-top:10px;border-top:1px solid var(--rule)}
 .tclose{width:auto;background:transparent;color:var(--teal);border:1px solid var(--rule);padding:8px 14px;min-height:40px;font-size:14px;margin-top:4px}
 .privacy{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
@@ -121,7 +121,7 @@ button[disabled]{opacity:.6;cursor:progress}
         </label>
         <label>City<input type="text" name="city" autocomplete="address-level2"></label>
       </div>
-      <label class="check"><input type="checkbox" name="accepts-terms" id="accept" value="Yes, I accept" required><span>I have read and accept the <button type="button" class="tlink" id="tlink" aria-expanded="false" aria-controls="terms">Confidentiality and Non-Disclosure Terms</button> (version 1, 6 December 2026). <span class="req">*</span></span></label>
+      <label class="check"><input type="checkbox" name="accepts-terms" id="accept" value="Yes, I accept" required><span>I have read and accept the <button type="button" class="tlink" id="tlink" aria-expanded="false" aria-controls="terms">Confidentiality and Non-Disclosure Terms</button>. <span class="req">*</span></span></label>
       <div class="tpanel" id="terms" hidden>
         <div class="thead"><strong>Confidentiality and Non-Disclosure Terms</strong><span>Version 1, 6 December 2026</span></div>
         <ol>
@@ -137,6 +137,7 @@ button[disabled]{opacity:.6;cursor:progress}
     <li><strong>No warranty.</strong> The figures in the Report are planning estimates based on assumptions and public information as of December 2026. They are not forecasts, guarantees, or financial, legal, tax or investment advice.</li>
     <li><strong>Governing law.</strong> These terms are governed by the laws of India. The courts at Hyderabad, India have exclusive jurisdiction over any dispute arising from them.</li>
   </ol>
+        <p class="tnote">Concept owned by Bharath Manoj M. Questions before you request: <a href="mailto:m.b.manoj@gmail.com">m.b.manoj@gmail.com</a></p>
         <button type="button" class="tclose" id="tclose">Close terms</button>
       </div>
       <label class="check"><input type="checkbox" name="authorised" value="Yes"><span>I am authorised to accept these terms on behalf of my organisation.</span></label>
