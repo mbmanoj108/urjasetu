@@ -1,0 +1,1 @@
+window.URJA_ENDPOINT = '';
